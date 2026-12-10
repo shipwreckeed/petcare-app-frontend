@@ -15,10 +15,14 @@ export default async function ResultadosPage({ searchParams }: { searchParams: P
       <Topbar />
       <main className="wrap">
         <div style={{ display: "grid", gap: 6 }}>
-          <span className="eyebrow">{params.cat || "Peluquería"}</span>
-          <h1>Resultados de búsqueda: “{params.q || "baño para perro"}”</h1>
+          <span className="eyebrow">{params.cat || "Todas las categorías"}</span>
+          <h1>{params.q ? `Resultados de búsqueda: “${params.q}”` : "Servicios disponibles"}</h1>
           <p className="muted">{resultados.length} servicios encontrados</p>
         </div>
+
+
+
+
 
         <div className="toolbar">
           <div className="filters">

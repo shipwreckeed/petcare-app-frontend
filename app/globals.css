@@ -307,3 +307,18 @@ td.actions { display: flex; gap: 8px; }
 .hub-head { display: grid; gap: 10px; }
 .hub-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; align-items: start; }
 @media (max-width: 760px) { .hub-grid { grid-template-columns: 1fr; } }
+
+/* Botón de tema */
+button.icon-btn { cursor: pointer; font: inherit; font-weight: 700; color: var(--text); }
+button.icon-btn:hover { background: var(--surface-2); }
+
+/* Solo para login y registro (no tienen Topbar) */
+.theme-float { position: fixed; top: 16px; right: 16px; z-index: 10; }
+
+.form-error { padding: 10px 14px; border-radius: var(--r-sm); background: var(--no-bg); color: var(--no); font-weight: 600; font-size: .88rem; }
+.dropdown form { display: grid; }
+.dropdown button {
+  padding: 9px 12px; border-radius: var(--r-sm); font: inherit; font-size: .9rem; text-align: left;
+  background: none; border: 0; color: var(--text); cursor: pointer; width: 100%;
+}
+.dropdown button:hover { background: var(--surface-2); }

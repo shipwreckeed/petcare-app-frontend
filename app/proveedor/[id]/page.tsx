@@ -7,10 +7,11 @@ import MapSvg from "@/components/MapSvg";
 import ProveedorActions from "@/components/ProveedorActions";
 import { cop } from "@/lib/format";
 import { getProveedor } from "@/services/proveedores";
+import { getUsuarioActual } from "@/services/auth";
 
 export default async function ProveedorPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const p = await getProveedor(id);
+  const [p, usuario] = await Promise.all([getProveedor(id), getUsuarioActual()]);
   if (!p) notFound();
 
   return (
@@ -55,7 +56,7 @@ export default async function ProveedorPage({ params }: { params: Promise<{ id: 
               </div>
             </div>
 
-            <ProveedorActions proveedor={p} />
+            <ProveedorActions proveedor={p} puedeSolicitar={usuario?.rol === "propietario"} />
           </section>
 
           <aside className="card panel" aria-labelledby="ubic">

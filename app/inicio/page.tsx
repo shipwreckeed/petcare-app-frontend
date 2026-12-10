@@ -1,9 +1,11 @@
 import Link from "next/link";
 import Topbar from "@/components/Topbar";
 import Placeholder from "@/components/Placeholder";
+import { getUsuarioActual } from "@/services/auth";
 import { getCategorias } from "@/services/proveedores";
 
 export const metadata = { title: "Inicio · PetCare" };
+const [categorias, usuario] = await Promise.all([getCategorias(), getUsuarioActual()]);
 
 export default async function InicioPage() {
   const categorias = await getCategorias();
@@ -13,7 +15,7 @@ export default async function InicioPage() {
       <main className="wrap">
         <section className="banner" aria-label="Destacados">
           <div className="text">
-            <span className="eyebrow">Hola, Andrea</span>
+            <span className="eyebrow">Hola, {usuario?.nombre.split(" ")[0]}</span>
             <h1>¿Qué necesita tu mascota hoy?</h1>
             <p className="muted">Compara precios, horarios y opiniones de proveedores en Barranquilla y reserva sin llamar uno por uno.</p>
             <div><Link className="btn btn-primary" href="/resultados">Explorar servicios</Link></div>

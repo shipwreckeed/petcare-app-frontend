@@ -1,13 +1,33 @@
 "use client";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
 import Badge from "./Badge";
 import Modal from "./Modal";
+import { calificarAction } from "@/app/actions/solicitudes";
 import type { Solicitud } from "@/lib/types";
 
 export default function SolicitudesTable({ solicitudes }: { solicitudes: Solicitud[] }) {
   const [sel, setSel] = useState<Solicitud | null>(null);
-  const [stars, setStars] = useState(4);
+  const [stars, setStars] = useState(5);
+  const [comentario, setComentario] = useState("");
+  const [error, setError] = useState("");
+  const [pending, start] = useTransition();
+
+  function abrir(s: Solicitud) {
+    setSel(s); setStars(5); setComentario(""); setError("");
+  }
+  function enviar() {
+    if (!sel) return;
+    start(async () => {
+      const r = await calificarAction(sel.id, stars, comentario);
+      if (r.error) setError(r.error);
+      else setSel(null);
+    });
+  }
+
+  if (solicitudes.length === 0) {
+    return <div className="empty">Aún no tienes solicitudes. <Link href="/resultados"><strong>Buscar servicios</strong></Link></div>;
+  }
 
   return (
     <>
@@ -20,7 +40,9 @@ export default function SolicitudesTable({ solicitudes }: { solicitudes: Solicit
                 <td data-label="Fecha">{s.fecha}</td><td data-label="Hora">{s.hora}</td><td data-label="Proveedor">{s.proveedor}</td>
                 <td data-label="Servicio">{s.servicio}</td><td data-label="Estado"><Badge estado={s.estado} /></td>
                 <td>
-                  {s.estado === "Aceptada" && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSel(s)}>Calificar</button>}
+                  {s.estado === "Aceptada" && (s.calificada
+                    ? <span className="muted">Calificada ✓</span>
+                    : <button type="button" className="btn btn-ghost btn-sm" onClick={() => abrir(s)}>Calificar</button>)}
                   {s.estado === "Rechazada" && <Link className="btn btn-ghost btn-sm" href="/resultados">Buscar otro servicio</Link>}
                 </td>
               </tr>
@@ -39,11 +61,13 @@ export default function SolicitudesTable({ solicitudes }: { solicitudes: Solicit
         </div>
         <div className="field">
           <label htmlFor="com">Comentario (opcional)</label>
-          <textarea className="textarea" id="com" maxLength={250} defaultValue="Muy puntuales y Toby quedó feliz." />
-          <small>Máximo 250 caracteres.</small>
+          <textarea className="textarea" id="com" maxLength={250} value={comentario} onChange={(e) => setComentario(e.target.value)} />
+          <small>{comentario.length}/250 caracteres.</small>
         </div>
-        {/* TODO(API): llamar a calificarSolicitud(sel.id, stars, comentario) */}
-        <button type="button" className="btn btn-primary btn-block" onClick={() => setSel(null)}>Enviar calificación</button>
+        {error && <p className="form-error" role="alert">{error}</p>}
+        <button type="button" className="btn btn-primary btn-block" onClick={enviar} disabled={pending}>
+          {pending ? "Enviando…" : "Enviar calificación"}
+        </button>
       </Modal>
     </>
   );

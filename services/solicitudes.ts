@@ -1,23 +1,19 @@
-import { panelProveedor, solicitudes } from "@/lib/mock-data";
+import { api } from "./api";
 import type { PanelProveedor, Solicitud } from "@/lib/types";
 
-// TODO(API): GET /solicitudes (propietario)
-export async function getSolicitudes(): Promise<Solicitud[]> {
-  return solicitudes;
-}
-// TODO(API): POST /solicitudes
-export async function crearSolicitud(_datos: { proveedorId: string; servicioId: string; fecha: string; hora: string; mascota: string; mensaje?: string }): Promise<{ ok: boolean }> {
-  return { ok: true };
-}
-// TODO(API): POST /solicitudes/:id/calificacion
-export async function calificarSolicitud(_id: string, _estrellas: number, _comentario?: string): Promise<{ ok: boolean }> {
-  return { ok: true };
-}
-// TODO(API): GET /proveedor/panel
-export async function getPanelProveedor(): Promise<PanelProveedor> {
-  return panelProveedor;
-}
-// TODO(API): PATCH /solicitudes/:id { estado }
-export async function responderSolicitud(_id: string, _estado: "Aceptada" | "Rechazada"): Promise<{ ok: boolean }> {
-  return { ok: true };
-}
+export const getSolicitudes = () => api<Solicitud[]>("/solicitudes");
+
+export const crearSolicitud = (d: {
+  proveedorId: string; servicioId: string; fecha: string; hora: string; mascota: string; mensaje?: string;
+}) => api<Solicitud>("/solicitudes", { method: "POST", body: JSON.stringify(d) });
+
+export const calificarSolicitud = (id: string, estrellas: number, comentario?: string) =>
+  api<{ ok: boolean }>(`/solicitudes/${encodeURIComponent(id)}/calificacion`, {
+    method: "POST",
+    body: JSON.stringify({ estrellas, comentario }),
+  });
+
+export const getPanelProveedor = () => api<PanelProveedor>("/proveedor/panel");
+
+export const responderSolicitud = (id: string, estado: "Aceptada" | "Rechazada") =>
+  api<{ ok: boolean }>(`/solicitudes/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify({ estado }) });

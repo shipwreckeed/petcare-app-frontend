@@ -40,6 +40,8 @@ export interface Solicitud {
   proveedor: string;
   servicio: string;
   estado: EstadoSolicitud;
+  proveedorId?: string;
+  calificada?: boolean;
 }
 
 export interface SolicitudRecibida {
@@ -60,5 +62,14 @@ export interface PanelProveedor {
   solicitudes: SolicitudRecibida[];
   servicios: Servicio[];
 }
+export interface Usuario {
+  id: string;
+  nombre: string;
+  email: string;
+  rol: "propietario" | "proveedor";
+  proveedorId?: string;
+}
+export interface AuthResponse { token: string; usuario: Usuario }
+export interface FormState { error?: string; ok?: boolean; nombre?: string; email?: string }
 
 export interface BusquedaParams { q?: string; cat?: string }

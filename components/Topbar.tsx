@@ -1,8 +1,16 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import Logo from "./Logo";
+import ThemeToggle from "./ThemeToggle";
+import { logoutAction } from "@/app/actions/auth";
+import { getUsuarioActual } from "@/services/auth";
+import { iniciales } from "@/lib/format";
 
-export default function Topbar({ variant = "propietario", initials }: { variant?: "propietario" | "proveedor"; initials?: string }) {
-  const prov = variant === "proveedor";
+export default async function Topbar() {
+  const usuario = await getUsuarioActual();
+  if (!usuario) redirect("/login"); // cookie ausente o sesión vencida
+  const prov = usuario.rol === "proveedor";
+
   return (
     <header className="topbar">
       <div className="wrap">
@@ -19,10 +27,11 @@ export default function Topbar({ variant = "propietario", initials }: { variant?
           </select>
         </form>
         <div className="top-actions">
+          <ThemeToggle />
           <a className="icon-btn" href="#" title="Ayuda" aria-label="Ayuda">?</a>
           <div className="user-menu">
-            <button type="button" aria-haspopup="true" aria-label="Menú de usuario">
-              <span className="avatar">{initials ?? (prov ? "ML" : "AB")}</span><span aria-hidden="true">▾</span>
+            <button type="button" aria-haspopup="true" aria-label={`Menú de ${usuario.nombre}`} title={usuario.nombre}>
+              <span className="avatar">{iniciales(usuario.nombre)}</span><span aria-hidden="true">▾</span>
             </button>
             <nav className="dropdown">
               {prov ? (
@@ -30,7 +39,7 @@ export default function Topbar({ variant = "propietario", initials }: { variant?
               ) : (
                 <><Link href="/inicio">Inicio</Link><Link href="/mis-solicitudes">Mis solicitudes</Link></>
               )}
-              <Link href="/login">Cerrar sesión</Link>
+              <form action={logoutAction}><button type="submit">Cerrar sesión</button></form>
             </nav>
           </div>
         </div>
