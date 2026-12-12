@@ -1,14 +1,14 @@
 import Link from "next/link";
 import Topbar from "@/components/Topbar";
 import Placeholder from "@/components/Placeholder";
-import { getUsuarioActual } from "@/services/auth";
 import { getCategorias } from "@/services/proveedores";
+import { getUsuarioActual } from "@/services/auth";
 
 export const metadata = { title: "Inicio · PetCare" };
-const [categorias, usuario] = await Promise.all([getCategorias(), getUsuarioActual()]);
 
 export default async function InicioPage() {
-  const categorias = await getCategorias();
+  const [categorias, usuario] = await Promise.all([getCategorias(), getUsuarioActual()]);
+
   return (
     <>
       <Topbar />
